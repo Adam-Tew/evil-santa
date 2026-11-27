@@ -1,15 +1,11 @@
-<nav class="navbar navbar-expand-md navbar-dark bg-dark fixed-top">
+<nav class="navbar navbar-expand-xl navbar-dark bg-dark fixed-top spirit-navbar">
   {% include "components/spirit_wreath.html" %}
   <div class="spirit-garland" aria-hidden="true"></div>
   <div class="container">
-    <a href="{{ url_for('views.static_html', route='/') }}" class="navbar-brand">
+    {#- Brand for narrow screens; on wide screens it sits at the start of the left half -#}
+    <a href="{{ url_for('views.static_html', route='/') }}" class="navbar-brand d-xl-none">
       {% if Configs.ctf_logo %}
-        <img
-            class="img-responsive ctf_logo"
-            src="{{ url_for('views.files', path=Configs.ctf_logo) }}"
-            alt="{{ Configs.ctf_name }}"
-            height="25"
-        >
+        <img class="img-responsive ctf_logo" src="{{ url_for('views.files', path=Configs.ctf_logo) }}" alt="{{ Configs.ctf_name }}" height="25">
       {% else %}
         {{ Configs.ctf_name }}
       {% endif %}
@@ -22,181 +18,146 @@
       <span class="navbar-toggler-icon"></span>
     </button>
 
+    {#-
+      Wide screens: two equal halves with a gap in the middle for the wreath.
+      spirit-navbar.js moves links between the halves so both carry about the
+      same width, whatever the visitor is (player, admin, logged out).
+    -#}
     <div class="collapse navbar-collapse" id="base-navbars">
-      <ul class="navbar-nav me-auto">
-        {% for page in Plugins.user_menu_pages %}
-          <li class="nav-item">
-            <a class="nav-link" href="{{ page.route }}" {% if page.link_target %}target="{{ page.link_target }}"{% endif %}>
-              {{ page.title }}
-            </a>
-          </li>
-        {% endfor %}
-
-        {% if Configs.account_visibility != 'admins' %}
-          <li class="nav-item">
-            <a class="nav-link" href="{{ url_for('users.listing') }}">
-              {% trans %}Users{% endtrans %}
-            </a>
-          </li>
-
-          {% if Configs.user_mode == 'teams' %}
-            <li class="nav-item">
-              <a class="nav-link" href="{{ url_for('teams.listing') }}">
-                {% trans %}Teams{% endtrans %}
-              </a>
-            </li>
+      <div class="spirit-nav-half left">
+        <a href="{{ url_for('views.static_html', route='/') }}" class="navbar-brand d-none d-xl-block">
+          {% if Configs.ctf_logo %}
+            <img class="img-responsive ctf_logo" src="{{ url_for('views.files', path=Configs.ctf_logo) }}" alt="{{ Configs.ctf_name }}" height="25">
+          {% else %}
+            {{ Configs.ctf_name }}
           {% endif %}
-        {% endif %}
-
-        {% if Configs.account_visibility != 'admins' and Configs.score_visibility != 'admins' %}
-          <li class="nav-item">
-            <a class="nav-link" href="{{ url_for('scoreboard.listing') }}">
-              {% trans %}Scoreboard{% endtrans %}
-            </a>
-          </li>
-        {% endif %}
-
-        <li class="nav-item">
-          <a class="nav-link" href="{{ url_for('challenges.listing') }}">
-            {% trans %}Challenges{% endtrans %}
-          </a>
-        </li>
-      </ul>
-
-      <hr class="d-sm-flex d-md-flex d-lg-none">
-
-      <ul class="navbar-nav ms-md-auto d-block d-sm-flex d-md-flex">
-        {% if authed() %}
-
-          {% if is_admin() %}
+        </a>
+        <ul class="navbar-nav" data-spirit-nav="left">
+          {% for page in Plugins.user_menu_pages %}
             <li class="nav-item">
-              <a class="nav-link" href="{{ url_for('admin.view') }}">
-                <span data-bs-toggle="tooltip" data-bs-placement="bottom" title="{% trans %}Admin Panel{% endtrans %}">
-                    <i class="fas fa-wrench d-none d-md-inline d-lg-none"></i>
-                </span>
-                <span class="d-sm-inline d-md-none d-lg-inline">
-                  <i class="fas fa-wrench pe-1"></i>
-                  {% trans %}Admin Panel{% endtrans %}
-                </span>
-              </a>
+              <a class="nav-link" href="{{ page.route }}" {% if page.link_target %}target="{{ page.link_target }}"{% endif %}>{{ page.title }}</a>
             </li>
+          {% endfor %}
+
+          {% if Configs.account_visibility != 'admins' %}
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('users.listing') }}">{% trans %}Users{% endtrans %}</a></li>
+            {% if Configs.user_mode == 'teams' %}
+              <li class="nav-item"><a class="nav-link" href="{{ url_for('teams.listing') }}">{% trans %}Teams{% endtrans %}</a></li>
+            {% endif %}
           {% endif %}
 
-          <li class="nav-item">
-            <a class="nav-link" href="{{ url_for('views.notifications') }}">
-              <span data-bs-toggle="tooltip" data-bs-placement="bottom" title="{% trans %}Notifications{% endtrans %}">
-                <i class="fas fa-bell d-none d-md-inline d-lg-none"></i>
-              </span>
-              <span class="d-sm-inline d-md-none d-lg-inline">
-                  <i class="fas fa-bell pe-1"></i>
-                  <span x-data x-show="$store.unread_count > 0" x-text="$store.unread_count" class="badge rounded-pill bg-danger badge-notification"></span>
-                  {% trans %}Notifications{% endtrans %}
-              </span>
-            </a>
-          </li>
-
-          {% if Configs.user_mode == "teams" %}
-            <li class="nav-item">
-              <a class="nav-link" href="{{ url_for('teams.private') }}">
-                <span data-bs-toggle="tooltip" data-bs-placement="bottom" title="{% trans %}Team{% endtrans %}">
-                  <i class="fas fa-users d-none d-md-inline d-lg-none"></i>
-                </span>
-                <span class="d-sm-inline d-md-none d-lg-inline">
-                  <i class="fas fa-users pe-1"></i>
-                  {% trans %}Team{% endtrans %}
-                </span>
-              </a>
-            </li>
+          {% if Configs.account_visibility != 'admins' and Configs.score_visibility != 'admins' %}
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('scoreboard.listing') }}">{% trans %}Scoreboard{% endtrans %}</a></li>
           {% endif %}
 
-          <li class="nav-item">
-            <a class="nav-link" href="{{ url_for('users.private') }}">
-              <span data-bs-toggle="tooltip" data-bs-placement="bottom" title="{% trans %}Profile{% endtrans %}">
-                <i class="fas fa-user-circle d-none d-md-inline d-lg-none"></i>
-              </span>
-              <span class="d-sm-inline d-md-none d-lg-inline">
-                <i class="fas fa-user-circle pe-1"></i>
-                {% trans %}Profile{% endtrans %}
-              </span>
-            </a>
-          </li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('challenges.listing') }}">{% trans %}Challenges{% endtrans %}</a></li>
+        </ul>
+      </div>
 
-          <li class="nav-item">
-            <a class="nav-link" href="{{ url_for('views.settings') }}">
-              <span data-bs-toggle="tooltip" data-bs-placement="bottom" title="{% trans %}Settings{% endtrans %}">
-                <i class="fas fa-cogs d-none d-md-inline d-lg-none"></i>
-              </span>
-              <span class="d-sm-inline d-md-none d-lg-inline">
-                <i class="fas fa-cogs pe-1"></i>
-                {% trans %}Settings{% endtrans %}
-              </span>
-            </a>
-          </li>
+      <div class="spirit-nav-gap" aria-hidden="true"></div>
 
-          <li class="nav-item">
-            <a class="nav-link" href="{{ url_for('auth.logout') }}">
-              <span data-bs-toggle="tooltip" data-bs-placement="bottom" title="{% trans %}Logout{% endtrans %}">
-                <i class="fas fa-sign-out-alt d-none d-md-inline d-lg-none"></i>
-              </span>
-              <span class="d-sm-inline d-md-none d-lg-inline">
-                <i class="fas fa-sign-out-alt pe-1"></i><span class="d-lg-none">
-                  {% trans %}Logout{% endtrans %}
-                </span>
-              </span>
-            </a>
-          </li>
-        {% else %}
+      <div class="spirit-nav-half right">
+        <ul class="navbar-nav" data-spirit-nav="right">
+          {% if authed() %}
+            {% if is_admin() %}
+              <li class="nav-item"><a class="nav-link" href="{{ url_for('admin.view') }}">{% trans %}Admin Panel{% endtrans %}</a></li>
+            {% endif %}
 
-          {% if registration_visible() %}
             <li class="nav-item">
-              <a class="nav-link" href="{{ url_for('auth.register') }}">
-                <span data-bs-toggle="tooltip" data-bs-placement="bottom" title="{% trans %}Register{% endtrans %}">
-                  <i class="fas fa-user-plus d-none d-md-inline d-lg-none"></i>
-                </span>
-                <span class="d-sm-inline d-md-none d-lg-inline">
-                  <i class="fas fa-user-plus pe-1"></i>
-                  {% trans %}Register{% endtrans %}
-                </span>
+              <a class="nav-link" href="{{ url_for('views.notifications') }}">
+                {% trans %}Notifications{% endtrans %}
+                <span x-data x-show="$store.unread_count > 0" x-text="$store.unread_count" class="badge rounded-pill bg-danger badge-notification"></span>
               </a>
             </li>
+
+            {% if Configs.user_mode == "teams" %}
+              <li class="nav-item"><a class="nav-link" href="{{ url_for('teams.private') }}">{% trans %}Team{% endtrans %}</a></li>
+            {% endif %}
+
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('users.private') }}">{% trans %}Profile{% endtrans %}</a></li>
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('views.settings') }}">{% trans %}Settings{% endtrans %}</a></li>
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('auth.logout') }}">{% trans %}Logout{% endtrans %}</a></li>
+          {% else %}
+            {% if registration_visible() %}
+              <li class="nav-item"><a class="nav-link" href="{{ url_for('auth.register') }}">{% trans %}Register{% endtrans %}</a></li>
+            {% endif %}
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('auth.login') }}">{% trans %}Login{% endtrans %}</a></li>
           {% endif %}
 
-          <li class="nav-item">
-            <a class="nav-link" href="{{ url_for('auth.login') }}">
-              <span data-bs-toggle="tooltip" data-bs-placement="bottom" title="{% trans %}Login{% endtrans %}">
-                <i class="fas fa-sign-in-alt d-none d-md-inline d-lg-none"></i>
-              </span>
-              <span class="d-sm-inline d-md-none d-lg-inline">
-                <i class="fas fa-sign-in-alt pe-1"></i>
-                {% trans %}Login{% endtrans %}
-              </span>
-            </a>
+          <li class="nav-item dropdown">
+            {% set curr_lang = get_locale() %}
+            <button class="nav-link dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="{% trans %}Change language{% endtrans %}">
+              {{ (curr_lang | string).split('_')[0] | upper }}
+            </button>
+            <form x-data="LanguageForm">
+              <ul class="dropdown-menu dropdown-menu-end">
+                {%- for lang in Languages.names.items() %}
+                <li>
+                  <span class="dropdown-item {{ 'bg-primary text-white' if (curr_lang == lang[0]) }}" @click="set" value="{{ lang[0] }}">{{ lang[1] }}</span>
+                </li>
+                {%- endfor %}
+              </ul>
+            </form>
           </li>
-        {% endif %}
-
-        <li class="nav-item dropdown">
-          <button class="nav-link dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-            <i class="fas fa-language d-none d-md-inline"></i>
-            <span class="d-sm-inline d-md-none">
-              <i class="fas fa-language pe-1"></i>
-              {% trans %}Change language{% endtrans %}
-            </span>
-          </button>
-          <form x-data="LanguageForm">
-            <ul class="dropdown-menu dropdown-menu-end">
-              {% set curr_lang = get_locale() %}
-              {%- for lang in Languages.names.items() %}
-              <li>
-                  <span class="dropdown-item {{ 'bg-primary text-white' if (curr_lang == lang[0]) }}" @click="set" value="{{ lang[0] }}">
-                    {{ lang[1] }}
-                  </span>
-              </li>
-              {%- endfor %}
-            </ul>
-          </form>
-        </li>
-
-      </ul>
+        </ul>
+      </div>
     </div>
   </div>
 </nav>
+
+<script>
+  /*
+   * Keep every link clear of the wreath:
+   * 1. split the links so both halves are about equally wide;
+   * 2. if a half still can't hold its links (narrow screen, long translations),
+   *    fall back to the menu button instead of letting links slide under the wreath.
+   */
+  (function () {
+    var nav = document.querySelector(".spirit-navbar");
+    var left = document.querySelector('[data-spirit-nav="left"]');
+    var right = document.querySelector('[data-spirit-nav="right"]');
+    if (!nav || !left || !right) return;
+    var items = Array.prototype.slice.call(left.children).concat(Array.prototype.slice.call(right.children));
+    var halves = nav.querySelectorAll(".spirit-nav-half");
+    var brand = nav.querySelector(".spirit-nav-half.left .navbar-brand");
+
+    // Does either half need more room than it has? (Measured from the children,
+    // because the left half overflows leftwards, which scrollWidth doesn't see.)
+    function overflowing() {
+      for (var i = 0; i < halves.length; i++) {
+        var need = 0;
+        Array.prototype.forEach.call(halves[i].children, function (c) {
+          var cs = getComputedStyle(c);
+          need += c.getBoundingClientRect().width + parseFloat(cs.marginLeft) + parseFloat(cs.marginRight);
+        });
+        if (need > halves[i].clientWidth + 1) return true;
+      }
+      return false;
+    }
+
+    function balance() {
+      nav.classList.remove("spirit-nav-compact");
+      nav.classList.add("navbar-expand-xl");
+      if (window.innerWidth < 1200) return;            // the menu button needs no balancing
+      items.forEach(function (li) { left.appendChild(li); });
+      var widths = items.map(function (li) { return li.getBoundingClientRect().width; });
+      var total = widths.reduce(function (a, b) { return a + b; }, 0);
+      var brandW = brand ? brand.getBoundingClientRect().width : 0;
+      var best = 0, bestDiff = Infinity, acc = 0;
+      for (var k = 0; k <= items.length; k++) {
+        var diff = Math.abs(brandW + acc - (total - acc));
+        if (diff < bestDiff) { bestDiff = diff; best = k; }
+        if (k < items.length) acc += widths[k];
+      }
+      items.forEach(function (li, i) { (i < best ? left : right).appendChild(li); });
+      if (overflowing()) {
+        nav.classList.remove("navbar-expand-xl");
+        nav.classList.add("spirit-nav-compact");
+      }
+    }
+    balance();
+    window.addEventListener("load", balance);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(balance);
+    var t; window.addEventListener("resize", function () { clearTimeout(t); t = setTimeout(balance, 120); });
+  })();
+</script>

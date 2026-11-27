@@ -9,8 +9,6 @@
  *   {
  *     "spirit_total": 45,        // fixed challenge count to divide by
  *     "spirit_season": "2026",   // change to reset everyone's saved progress
- *     "spirit_scene_ext": "webp", // file type of the scene images
- *     "spirit_ui_ext": "webp",    // file type of navbar/meter/coal/wrap images
  *     "spirit_snow": true         // set false to turn the falling snow off
  *   }
  */
@@ -45,15 +43,12 @@
   ];
 
   const SETTINGS = (window.init && window.init.themeSettings) || {};
-  // Scene file type: the admin setting if given, otherwise detected from the
-  // files in static/spirit/scenes/ (first of webp, png, jpg, svg that exists).
-  let SCENE_EXT = SETTINGS.spirit_scene_ext || null;
+  // All generated artwork ships as WebP (small and fast to load).
+  const SCENE_EXT = "webp";
   const SEASON = String(SETTINGS.spirit_season || "default");
   const URL_ROOT = (window.init && window.init.urlRoot) || "";
   const SCENE_BASE = URL_ROOT + "/themes/evil-santa/static/spirit/scenes/";
-  const UI_BASE = URL_ROOT + "/themes/evil-santa/static/spirit/ui/";
   const SNOW_ON = SETTINGS.spirit_snow !== false && SETTINGS.spirit_snow !== "false";
-  const WRAP_COUNT = 8;
   const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
     document.documentElement.dataset.prefMotion === "off";
   const POLL_MS = 60 * 1000;
@@ -266,52 +261,10 @@
     requestAnimationFrame(frame);
   }
 
-  // ---- Images (navbar, meter, coal, wrapping papers) -------------------------
-  // Each UI image is looked up on its own (webp, png, jpg, then the svg
-  // placeholder), so you can replace them one at a time. Results are cached
-  // for the browser session to avoid repeated lookups.
-  async function findAsset(name) {
-    const pref = SETTINGS.spirit_ui_ext || "";
-    const key = "evilsanta-asset2:" + pref + ":" + name;
-    try { const hit = sessionStorage.getItem(key); if (hit) return hit; } catch (e) { /* ignore */ }
-    const order = [pref, "webp", "png", "jpg", "svg"].filter((x, i, a) => x && a.indexOf(x) === i);
-    let found = "none";
-    for (const ext of order) {
-      if (await probe(UI_BASE + name + "." + ext)) { found = ext; break; }
-    }
-    try { sessionStorage.setItem(key, found); } catch (e) { /* ignore */ }
-    return found;
-  }
-
-  async function applyImageSettings() {
-    const root = document.documentElement.style;
-    const names = ["navbar", "meter", "coal"];
-    for (let i = 0; i < WRAP_COUNT; i++) names.push(`wrap-${i}`);
-    const exts = await Promise.all(names.map(findAsset));
-    // Optional lump-0..4 images (coal, charcoal, twigs...) on transparent backgrounds
-    const lumpNames = [0, 1, 2, 3, 4].map((i) => `lump-${i}`);
-    const lumpExts = await Promise.all(lumpNames.map(findAsset));
-    const lumps = lumpNames.filter((_, i) => lumpExts[i] !== "none").map((n) => `${UI_BASE}${n}.${lumpExts[lumpNames.indexOf(n)]}`);
-    if (lumps.length) {
-      document.documentElement.dataset.lumps = "on";
-      // Fewer than five? Reuse the ones that exist.
-      lumpNames.forEach((n, i) => root.setProperty(`--img-${n}`, `url("${lumps[i % lumps.length]}")`));
-    }
-    names.forEach((name, i) => {
-      const ext = exts[i];
-      if (ext === "none") return;
-      root.setProperty(`--img-${name}`, `url("${UI_BASE}${name}.${ext}")`);
-      // Your own art is stretched over the whole card; the svg placeholders tile.
-      if (ext !== "svg" && (name === "coal" || name.startsWith("wrap-"))) {
-        root.setProperty(`--fit-${name}`, "cover");
-      }
-    });
-  }
-
   // ---- Player preferences (Settings > Christmas effects) -----------------------
   const PREF_KEY = "evilsanta-prefs";
   const PREF_DEFAULTS = { snow: true, columns: true, garland: true, motion: true, dim: false,
-    blur: 0, panel: 0, outline: false, adminStage: "100" };
+    blur: 2, panel: 25, outline: true, adminStage: "100" };
   function loadPrefs() {
     try { return Object.assign({}, PREF_DEFAULTS, JSON.parse(localStorage.getItem(PREF_KEY) || "{}")); }
     catch (e) { return Object.assign({}, PREF_DEFAULTS); }
@@ -415,8 +368,8 @@
   function applyStage(idx, opts) {
     const stage = STAGES[idx];
     const root = document.documentElement;
-    // --spirit runs 0 → 1, reaching 1 at "Christmas Is Saved!" (90%)
-    const spirit = Math.min(1, stage.at / 90);
+    // --spirit rises 15% for every 10% of challenges solved: full light at 70% solved
+    const spirit = Math.min(1, stage.at * 1.5 / 100);
     root.style.setProperty("--spirit", spirit.toFixed(3));
     root.dataset.spiritStage = String(stage.at);
 
@@ -635,34 +588,15 @@
     renderMeter();
   }
 
-  function probe(url) {
-    return new Promise((resolve) => {
-      const img = new Image();
-      img.onload = () => resolve(true);
-      img.onerror = () => resolve(false);
-      img.src = url;
-    });
-  }
-
-  async function detectSceneExt() {
-    const order = [SCENE_EXT, "webp", "png", "jpg", "svg"].filter((x, i, a) => x && a.indexOf(x) === i);
-    SCENE_EXT = null;
-    for (const ext of order) {
-      if (await probe(SCENE_BASE + "stage-000." + ext)) { SCENE_EXT = ext; return; }
-    }
-    SCENE_EXT = "svg";
-  }
 
   async function init() {
     // Logged-out visitors have no meter: they see everything as a team at 0%.
     const authed = !!$("#spirit-meter");
     if (!authed) state = { best: 0, shown: 0 };
-    await detectSceneExt();
     if (state.shown > STAGES.length - 1) state.shown = STAGES.length - 1;
     document.documentElement.dataset.sceneFit = SETTINGS.spirit_scene_fit === "cover" ? "cover" : "columns";
     if (SETTINGS.spirit_scene_fit === "cover") document.documentElement.style.setProperty("--col-w", "0px");
     measureNavbar();
-    applyImageSettings();
     buildGarland();
     applyStage(state.shown, { animate: false });
     // Only animate colour changes after the first paint

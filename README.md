@@ -64,8 +64,6 @@ Go to **Admin → Config → Theme → Theme Settings** and paste in JSON:
 {
   "spirit_total": 45,
   "spirit_season": "2026",
-  "spirit_scene_ext": "webp",
-  "spirit_ui_ext": "webp",
   "spirit_snow": true
 }
 ```
@@ -75,15 +73,13 @@ Go to **Admin → Config → Theme → Theme Settings** and paste in JSON:
   player's list and would otherwise inflate the percentage.
 - `spirit_season`: change this value to reset everyone's saved ceremonies,
   for example after test runs before the real event.
-- `spirit_scene_ext`: optional. The theme detects the scene file type by itself (webp, png, jpg, then svg), so this is only needed to force one.
-- `spirit_ui_ext`: optional. Each UI image's file type is detected separately, so you can replace them one at a time.
-- `spirit_scene_fit`: `contain` (default) shows the whole scene in a candy-cane frame; `cover` fills the screen and crops the edges.
+- `spirit_scene_fit`: `columns` (default) shows the whole scene with illustrated side columns; `cover` fills the screen and crops the edges.
 - `spirit_snow`: set to `false` to turn off the falling snow.
 
 ## Replacing the art
 
 Put the images in `static/spirit/scenes/`, named `stage-000`, `stage-010` …
-`stage-100` with the extension set above.
+`stage-100`, as `.webp`.
 
 - 16:9, at least 1920×1080, WebP at about 80% quality (aim for under 400 KB each).
 - The bottom of the image stays visible (`background-position: center bottom`).
@@ -92,20 +88,21 @@ Put the images in `static/spirit/scenes/`, named `stage-000`, `stage-010` …
   screen, so put the main action in the outer 20% on each side and along the
   bottom.
 - The theme already darkens the art a little so text stays readable.
-- `tools/make_placeholders.py` regenerates the placeholder SVGs.
 
 ### UI images (`static/spirit/ui/`)
 
 | File | Used for | Shape |
 |---|---|---|
-| `navbar.*` | Navbar background, repeats sideways | Wide seamless band, e.g. 1536×256 (shown about 56 px tall) |
-| `meter.*` | Spirit meter background, repeats sideways | Wide seamless band |
-| `coal.*` | Fill texture for unsolved challenges | Square seamless tile, shown at 160 px |
-| `wrap-0` … `wrap-7.*` | Wrapping papers for solved challenges | Square seamless tile, shown at 120 px |
+| `navbar.svg` | Navbar background, repeats sideways | Wide seamless band |
+| `meter.svg` | Spirit meter background, repeats sideways | Wide seamless band |
+| `lump-0` … `lump-4.webp` | Unsolved challenges (the picture is the card) | 768×512, transparent background |
+| `coal.webp` | Coal texture (challenge modal) | 768×512, stretched over the box |
+| `wrap-0` … `wrap-7.webp` | Wrapping papers for solved challenges | 768×512, stretched over the card |
 
 Use full-colour art. The theme makes it grey itself at low spirit.
 Ribbon colours are set per paper in `spirit.css` (`.wrap-N { --ribbon }`).
-`tools/make_ui_tiles.py` regenerates the placeholder tiles.
+All artwork is WebP (about 12 MB in total instead of ~150 MB as PNG).
+`tools/to_webp.py` converts new PNGs: `python tools/to_webp.py static/spirit/pages/page-new.png`.
 
 ## Testing helpers (browser console)
 

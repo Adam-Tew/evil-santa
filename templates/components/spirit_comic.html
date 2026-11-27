@@ -1,6 +1,6 @@
 {% set comic_base = request.script_root ~ "/themes/evil-santa/static/spirit/comic/" %}
 <div class="spirit-comic-bg" aria-hidden="true"
-     style="--comic-bg-webp: url('{{ request.script_root }}/themes/evil-santa/static/spirit/pages/page-auth.webp'); --comic-bg-png: url('{{ request.script_root }}/themes/evil-santa/static/spirit/pages/page-auth.png');"></div>
+     style="--comic-bg-webp: url('{{ request.script_root }}/themes/evil-santa/static/spirit/pages/page-auth.webp');"></div>
 
 <section class="spirit-comic" aria-label="The story of how Santa turned evil">
   <p class="spirit-comic-hint">Click or drag a page corner, swipe, or use the arrow keys to read the story.</p>
@@ -11,9 +11,8 @@
     <div id="spirit-book" class="spirit-book">
       {% for i in range(10) %}
       <div class="spirit-comic-page" data-density="{{ 'hard' if i in (0, 9) else 'soft' }}">
-        <img src="{{ comic_base }}comic-0{{ i }}.png"
-             data-fallback="{{ comic_base }}comic-0{{ i }}.webp"
-             onerror="if (this.dataset.fallback) { this.src = this.dataset.fallback; this.dataset.fallback = ''; }"
+        <img src="{{ comic_base }}comic-0{{ i }}.webp"
+             {% if i > 1 %}loading="lazy" decoding="async"{% endif %}
              alt="{{ 'Front cover' if i == 0 else ('Back cover' if i == 9 else 'Page ' ~ i) }}"
              draggable="false">
         {% if i == 9 %}

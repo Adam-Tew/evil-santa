@@ -34,6 +34,20 @@
   {% endblock %}
   <link rel="stylesheet" href="{{ url_for('views.themes_beta', theme='evil-santa', path='spirit/fonts/fonts.css') }}">
   <link rel="stylesheet" href="{{ url_for('views.themes_beta', theme='evil-santa', path='spirit/spirit.css') }}">
+  {#- Start downloading this page's big pictures right away instead of after the CSS is parsed -#}
+  {%- set spirit_img = request.script_root ~ "/themes/evil-santa/static/spirit/" %}
+  {%- if spirit_bg %}
+  <link rel="preload" as="image" type="image/webp" fetchpriority="high" href="{{ spirit_img }}pages/page-{{ spirit_bg }}.webp">
+  {%- endif %}
+  {%- if spirit_cols and spirit_pair %}
+  <link rel="preload" as="image" type="image/webp" href="{{ spirit_img }}columns/good-{{ spirit_pair[0] }}.webp" media="(min-width: 992px)">
+  <link rel="preload" as="image" type="image/webp" href="{{ spirit_img }}columns/evil-{{ spirit_pair[1] }}.webp" media="(min-width: 992px)">
+  {%- endif %}
+  {%- if request.endpoint == "challenges.listing" %}
+  {%- for i in range(5) %}
+  <link rel="preload" as="image" type="image/webp" href="{{ spirit_img }}ui/lump-{{ i }}.webp">
+  {%- endfor %}
+  {%- endif %}
 
   {{ Plugins.styles }}
 
@@ -43,7 +57,8 @@
     /* Player's Christmas-effects choices (Settings > Christmas effects), applied before the page draws */
     (function () {
       try {
-        var p = JSON.parse(localStorage.getItem("evilsanta-prefs") || "{}");
+        var p = Object.assign({ blur: 2, panel: 25, outline: true },
+          JSON.parse(localStorage.getItem("evilsanta-prefs") || "{}"));
         var d = document.documentElement.dataset;
         if (p.snow === false) d.prefSnow = "off";
         if (p.columns === false) d.prefColumns = "simple";
@@ -86,14 +101,14 @@
 
 {% if spirit_bg %}
 <div class="spirit-page-bg" aria-hidden="true"
-     style="--page-webp: url('{{ request.script_root }}/themes/evil-santa/static/spirit/pages/page-{{ spirit_bg }}.webp'); --page-png: url('{{ request.script_root }}/themes/evil-santa/static/spirit/pages/page-{{ spirit_bg }}.png');"></div>
+     style="--page-webp: url('{{ request.script_root }}/themes/evil-santa/static/spirit/pages/page-{{ spirit_bg }}.webp');"></div>
 {% endif %}
 {% if spirit_cols %}
 {%- set colbase = request.script_root ~ "/themes/evil-santa/static/spirit/columns/" -%}
 <div class="spirit-col left" aria-hidden="true"
-     style="--col-webp: url('{{ colbase }}good-{{ spirit_pair[0] }}.webp'); --col-png: url('{{ colbase }}good-{{ spirit_pair[0] }}.png');"></div>
+     style="--col-webp: url('{{ colbase }}good-{{ spirit_pair[0] }}.webp');"></div>
 <div class="spirit-col right" aria-hidden="true"
-     style="--col-webp: url('{{ colbase }}evil-{{ spirit_pair[1] }}.webp'); --col-png: url('{{ colbase }}evil-{{ spirit_pair[1] }}.png');"></div>
+     style="--col-webp: url('{{ colbase }}evil-{{ spirit_pair[1] }}.webp');"></div>
 {% endif %}
 <main role="main"{% if spirit_bg %} data-bs-theme="light"{% endif %}>
   {% block content %}
