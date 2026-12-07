@@ -522,11 +522,11 @@ html[data-scene-fit="cover"] .spirit-scene-frame { background-size: cover; }
 }
 
 /* Custom lumps (lump-0..4.webp with transparent backgrounds): the picture IS the card */
+/* Hovering changes only the glow and a small lift, never the size, so rows don't jump */
 html .challenge-coal,
 html .challenge-coal:hover,
 html .challenge-coal:focus-visible {
   clip-path: none !important;
-  min-height: 130px;
   background: var(--lump) center / contain no-repeat !important;
 }
 html .challenge-coal:hover,
