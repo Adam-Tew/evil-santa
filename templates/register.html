@@ -65,10 +65,8 @@
 
             {{ render_extra_fields(form.extra) }}
 
-            <div class="row pt-3">
-              <div class="col-6 col-md-4 offset-6 offset-md-8">
-                {{ form.submit(class="btn btn-block btn-primary w-100") }}
-              </div>
+            <div class="d-flex justify-content-end pt-3">
+              {{ form.submit(class="btn btn-primary spirit-submit") }}
             </div>
 
             {% if Configs.tos_or_privacy %}

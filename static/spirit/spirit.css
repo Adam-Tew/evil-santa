@@ -895,6 +895,14 @@ html[data-spirit-bg] .btn-primary, html[data-spirit-bg] .btn-success {
   font-weight: 800;
 }
 html[data-spirit-bg] .btn-primary:hover, html[data-spirit-bg] .btn-success:hover { filter: brightness(1.12); }
+/* Form submit buttons size to their label, so every language fits and stays centred */
+.spirit-submit {
+  min-width: 8rem;
+  padding: .5rem 1.5rem;
+  white-space: nowrap;
+  text-align: center;
+  flex-shrink: 0;
+}
 
 /* ---------- Landing page comic ---------- */
 html[data-spirit-comic] .jumbotron { display: none; }

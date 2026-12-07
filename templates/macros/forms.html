@@ -25,7 +25,7 @@
         {% if show_descriptions %}
           {% if field.description %}
             <small class="form-text text-muted">
-              {{ field.description }}
+              {{ field.description | safe }}
             </small>
           {% endif %}
         {% endif %}
@@ -59,7 +59,7 @@
         {% if show_descriptions %}
           {% if field.description %}
             <small class="form-text text-muted">
-              {{ field.description }}
+              {{ field.description | safe }}
             </small>
           {% endif %}
 
@@ -90,7 +90,7 @@
       {% if show_descriptions %}
         {% if field.description %}
           <small class="form-text text-muted">
-            {{ field.description }}
+            {{ field.description | safe }}
           </small>
         {% endif %}
       {% endif %}
