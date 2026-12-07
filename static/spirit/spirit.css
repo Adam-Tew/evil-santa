@@ -416,8 +416,31 @@ html[data-scene-fit="cover"] .spirit-scene-frame { background-size: cover; }
 .challenge-coal.coal-0 { clip-path: polygon(4% 18%, 22% 4%, 48% 9%, 70% 1%, 93% 12%, 99% 42%, 95% 74%, 82% 96%, 52% 91%, 27% 99%, 6% 86%, 0% 52%); }
 .challenge-coal.coal-1 { clip-path: polygon(0% 30%, 14% 8%, 38% 0%, 62% 7%, 86% 3%, 100% 26%, 96% 60%, 100% 84%, 74% 100%, 44% 94%, 18% 100%, 3% 74%); }
 .challenge-coal.coal-2 { clip-path: polygon(8% 8%, 34% 2%, 56% 12%, 80% 0%, 97% 20%, 92% 50%, 100% 78%, 86% 98%, 58% 92%, 34% 100%, 10% 92%, 2% 60%, 6% 36%); }
-.challenge-coal .challenge-inner p { text-shadow: 0 2px 4px #000; font-weight: 700; }
-.challenge-coal .challenge-inner span { color: #ff8a3d; text-shadow: 0 0 8px rgba(255, 110, 40, .6); font-weight: 800; }
+/* Name on a dark, ember-edged label so it reads on the coal, past its edges and on any backdrop */
+.challenge-coal .challenge-inner p {
+  display: inline-block;
+  max-width: 100%;
+  margin: 0 0 .3rem;
+  padding: .15rem .6rem;
+  border-radius: 8px;
+  background: rgba(14, 10, 9, .82);
+  border: 1px solid rgba(255, 138, 61, .55);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .5);
+  color: #fff3e0;
+  font-weight: 700;
+  line-height: 1.25;
+  text-shadow: none;
+  overflow-wrap: anywhere;
+}
+/* Points: orange with a dark outline, readable on twigs and pale backdrops too */
+.challenge-coal .challenge-inner span {
+  display: block;
+  color: #ff8a3d;
+  font-weight: 800;
+  -webkit-text-stroke: 3px #120b08;
+  paint-order: stroke fill;
+  text-shadow: 0 0 8px rgba(255, 110, 40, .55);
+}
 /* Hover: the coal starts to smoulder */
 .challenge-coal:hover, .challenge-coal:focus-visible {
   background:
