@@ -84,6 +84,15 @@
     }
   }
 
+  // The head of every page reads this back before drawing, so moving between
+  // pages doesn't flash grey while this script starts up.
+  function rememberSpirit(spirit) {
+    if (!$("#spirit-meter")) return;               // visitors always see 0%
+    const i = window.init || {};
+    const who = i.userMode === "teams" && i.teamId ? "t" + i.teamId : "u" + i.userId;
+    try { localStorage.setItem("evilsanta-spirit-now", JSON.stringify({ who: who, v: spirit })); } catch (e) { /* ignore */ }
+  }
+
   // ---- Maths ---------------------------------------------------------------
   // Percent is always rounded DOWN, so 40 of 45 solves = 88% (not yet 90).
   function percentOf(solved, total) {
@@ -264,7 +273,7 @@
   // ---- Player preferences (Settings > Christmas effects) -----------------------
   const PREF_KEY = "evilsanta-prefs";
   const PREF_DEFAULTS = { snow: true, columns: true, garland: true, motion: true, dim: false,
-    blur: 2, panel: 25, outline: true, adminStage: "100" };
+    blur: 2, panel: 50, outline: true, adminStage: "100" };
   function loadPrefs() {
     try { return Object.assign({}, PREF_DEFAULTS, JSON.parse(localStorage.getItem(PREF_KEY) || "{}")); }
     catch (e) { return Object.assign({}, PREF_DEFAULTS); }
@@ -371,6 +380,7 @@
     // --spirit rises 15% for every 10% of challenges solved: full light at 70% solved
     const spirit = Math.min(1, stage.at * 1.5 / 100);
     root.style.setProperty("--spirit", spirit.toFixed(3));
+    if (!(opts && opts.preview)) rememberSpirit(spirit);
     root.dataset.spiritStage = String(stage.at);
 
     currentSpirit = spirit;
@@ -620,7 +630,7 @@
   //   EvilSanta.reset()     -> forget local progress for this account
   window.EvilSanta = {
     stages: STAGES,
-    preview: (i) => applyStage(Math.max(0, Math.min(STAGES.length - 1, i)), { animate: true }),
+    preview: (i) => applyStage(Math.max(0, Math.min(STAGES.length - 1, i)), { animate: true, preview: true }),
     reset: () => { state = { best: 0, shown: 0 }; saveState(state); location.reload(); },
     refresh,
   };

@@ -517,6 +517,22 @@ html .challenge-coal:focus-visible {
 .lump-4 { --lump: var(--img-lump-4); }
 
 /* ---------- Challenge pop-up: coal until solved, then its wrapping paper ---------- */
+/* Challenge window: "Normal" is twice Bootstrap's 500 px, so long text and pictures
+   make a wide window that matches the screen instead of a tall narrow one */
+@media (min-width: 576px) {
+  .modal-dialog:not(.modal-sm):not(.modal-lg):not(.modal-xl):has(> .spirit-modal) {
+    max-width: min(1000px, calc(100vw - 2rem));
+  }
+}
+.spirit-modal .challenge-desc img {
+  display: block;
+  max-width: 100%;
+  max-height: 55vh;
+  height: auto;
+  margin: .75rem auto;
+  border-radius: 8px;
+}
+
 .modal-content.spirit-modal {
   position: relative;
   padding: 16px;

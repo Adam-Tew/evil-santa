@@ -53,11 +53,23 @@
 
   {# Evil Santa is dark-only: the light/dark switcher is removed on purpose #}
   <script>document.documentElement.setAttribute("data-bs-theme", "dark"); window.spiritIsAdmin = {{ 'true' if is_admin() else 'false' }};</script>
+  {%- if authed() %}
+  <script>
+    /* Paint this account's last spirit level straight away (spirit.js refines it later) */
+    (function () {
+      try {
+        var s = JSON.parse(localStorage.getItem("evilsanta-spirit-now") || "null");
+        var who = {{ ('t' ~ Team.id if Configs.user_mode == 'teams' and Team and Team.id else 'u' ~ Session.id) | tojson }};
+        if (s && s.who === who && s.v > 0) document.documentElement.style.setProperty("--spirit", s.v);
+      } catch (e) {}
+    })();
+  </script>
+  {%- endif %}
   <script>
     /* Player's Christmas-effects choices (Settings > Christmas effects), applied before the page draws */
     (function () {
       try {
-        var p = Object.assign({ blur: 2, panel: 25, outline: true },
+        var p = Object.assign({ blur: 2, panel: 50, outline: true },
           JSON.parse(localStorage.getItem("evilsanta-prefs") || "{}"));
         var d = document.documentElement.dataset;
         if (p.snow === false) d.prefSnow = "off";
